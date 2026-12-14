@@ -1,0 +1,13 @@
+{
+  "FULL_DEVICE_NAME": "Intel(R) AI Boost",
+  "NPU_DRIVER_VERSION": "1003717",
+  "NPU_COMPILER_VERSION": "393219",
+  "NPU_COMPILER_TYPE": "CompilerType.PREFER_PLUGIN",
+  "DEVICE_ARCHITECTURE": "3720",
+  "os": "Windows-11-10.0.26300-SP0",
+  "torch": "2.11.0+cu128",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "numpy": "2.3.5",
+  "bypass_umd_caching_requested": true,
+  "seed": 65409
+}

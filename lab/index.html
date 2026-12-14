@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deadline Lab · Edge Model Delivery</title>
+<style>
+:root{--ink:#12253c;--faint:#576879;--rule:#d9e1e7;--blue:#245dc4;--teal:#00765c;--miss:#b43e25;--muted:#eef3f6}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f1f5f6;font:16px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1190px;margin:auto;padding:0 30px}
+header{background:#10253c;color:white}header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header>div{height:70px}header span{font-size:14px;font-weight:600}header b{color:#81e6c2;letter-spacing:.13em;font-size:12px}
+main{padding-bottom:22px}h1{margin:30px 0 3px;font-size:clamp(32px,4vw,46px);line-height:1.15;letter-spacing:-.045em}h2{font-size:18px;margin:0;letter-spacing:-.02em}p{color:var(--faint);margin:8px 0}article,aside{background:white;border:1px solid var(--rule);border-radius:16px;padding:24px}
+.layout{display:grid;grid-template-columns:minmax(250px,29%) 1fr;gap:18px;margin:22px 0 18px}aside .row{margin-bottom:4px}
+label{display:block;font-weight:600;font-size:14px;margin:19px 0 5px}label output{float:right;color:var(--blue)}
+select,button{font:inherit;color:var(--ink);background:white;cursor:pointer;border:1px solid #b8c6cf;padding:8px 13px;border-radius:8px}select{width:100%;font-weight:600}button{font-weight:600;font-size:13px}button:hover{background:var(--muted)}
+input{width:100%;margin:5px 0;cursor:pointer;accent-color:var(--blue)}#fix{width:100%;background:var(--ink);color:white;border:none;font-size:14px;padding:12px;margin:20px 0 0}#fix:disabled{opacity:.65;cursor:default}
+#status{font-size:14px;font-weight:700;border-radius:20px;padding:4px 11px}.yes{background:#ddf5ea;color:var(--teal)}.no{background:#fdebe6;color:var(--miss)}
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0 8px}.values div{border-left:2px solid var(--rule);padding-left:14px}.values small{display:block;font-size:13px;color:var(--faint)}.values strong{font-size:clamp(25px,2.6vw,32px);letter-spacing:-.03em}
+#plot{width:100%;display:block;margin:4px 0 10px}#summary{background:#edf4ff;color:#234571;padding:13px 16px;border-radius:8px;font-size:14px;min-height:66px}
+#ranking{margin-top:6px}table{border-collapse:collapse;width:100%;font-size:14px;margin:18px 0 4px;text-align:right}td,th{padding:8px 13px;border-top:1px solid #e9edf1;white-space:nowrap}th{font-size:12px;color:var(--faint)}td:first-child,th:first-child{text-align:left}tr.sel{background:#eaf2ff}td button{color:var(--blue);background:none;border:0;padding:0 5px;font:bold 15px ui-monospace,monospace;text-decoration:underline}
+.note{font-size:13px}details{padding:18px 6px 0}summary{cursor:pointer;font-weight:650}a{color:var(--blue)}
+@media(max-width:800px){.layout{grid-template-columns:1fr}article,aside{padding:16px}main,header>div{padding-left:13px;padding-right:13px}header b{font-size:10px}header span{font-size:13px}.values{gap:3px}.values div{padding-left:7px}.values small{font-size:11px}td,th{padding:7px}#chart{overflow-x:auto}#plot{min-width:510px}.scroll{overflow:auto}section{min-width:0}article{min-width:0}}
+</style>
+<header><div><span>◫ &nbsp; Edge Model Delivery</span><b>FIGURE 01 &nbsp; / &nbsp; INTERACTIVE</b></div></header>
+<main>
+<h1>How many bytes save the deadline?</h1>
+<p>Try the paper’s three blocks. The link starts slow, then speeds up. The decoder works on one complete block at a time.</p>
+<div class="layout">
+<aside>
+<div class="row"><h2>Experiment</h2><button id="reset">Reset</button></div>
+<label for="plan">Published file</label><select id="plan"></select>
+<label for="cut">Link speeds up at <output id="cutOut"></output></label><input type="range" id="cut" min="0" max="53" value="33">
+<label for="limit">Deadline <output id="limitOut"></output></label><input type="range" id="limit" min="0" max="650" value="400">
+<label for="cache">Cached prefix <output id="cacheOut"></output></label><input type="range" id="cache" min="0" max="40" value="0">
+<button id="fix">Apply minimum prefix</button>
+</aside>
+<article>
+<div class="row"><h2>Time to completion</h2><span id="status" role="status"></span></div>
+<div class="values">
+<div><small>Without cache</small><strong id="base"></strong></div>
+<div><small>Selected prefix</small><strong id="actual"></strong></div>
+<div><small>Minimum prefix</small><strong id="need"></strong></div>
+</div>
+<div id="chart"><svg id="plot" role="img" aria-label="Transfer and decoding timelines for the selected plan" viewBox="0 0 720 216"></svg></div>
+<div id="summary" aria-live="polite"></div>
+</article>
+</div>
+<article id="ranking">
+<div class="row"><h2>All eight encodings</h2><span class="note" id="best"></span></div>
+<p class="note">Choose a plan to load it above. Regret compares uncached files. The last column takes the largest regret across all switch positions.</p>
+<div class="scroll"><table><thead><tr><th>Plan</th><th>File size</th><th>Uncached finish</th><th>Min. prefix</th><th>Regret here</th><th>Max. regret</th></tr></thead><tbody id="plans"></tbody></table></div>
+</article>
+<details><summary>Model, units and calculations</summary>
+<p>Times are illustrative units. The phone measurements in the paper use milliseconds and are separate. A plan chooses mode 0 or 1 for each block. Each mode specifies a byte count and a decoding time.</p>
+<table><thead><tr><th>Mode</th><th>Block 1</th><th>Block 2</th><th>Block 3</th></tr></thead>
+<tbody><tr><td>0</td><td>10, 94</td><td>15, 92</td><td>7, 62</td></tr><tr><td>1</td><td>13, 12</td><td>20, 74</td><td>20, 6</td></tr></tbody></table>
+<p>The link takes 10 units per byte up to the selected switch and 1 thereafter. Reading a cached byte requires no transfer. Decoding still takes its full duration. Each block starts decoding when both its data and the decoder are available. A finish at the deadline counts as a hit.</p>
+<p>The lab enumerates all eight files and integer switch positions from 0 to 53. This covers every prefix boundary in this example. The Python solver uses the dynamic program for larger instances.</p></details>
+<p class="note">Offline experiment · No external services, telemetry or installation required.</p>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id),plan=el("plan"),cut=el("cut"),cache=el("cache"),limit=el("limit");
+const blocks=[[[10,94],[13,12]],[[15,92],[20,74]],[[7,62],[20,6]]];
+const ids=Array.from({length:8},(_,i)=>i.toString(2).padStart(3,"0"));
+for(const id of ids)plan.add(new Option(id+"   ·   "+size(id)+" bytes",id));
+function size(id){return blocks.reduce((sum,block,i)=>sum+block[id[i]][0],0)}
+function run(id,s,c=0){
+ let wire=0,end=0,last=0,parts=[];
+ for(let i=0;i<3;++i){
+   const [b,d]=blocks[i][id[i]];wire+=b;
+   const x=Math.max(0,wire-c),at=x+9*Math.min(x,s),start=Math.max(end,at);
+   end=start+d;parts.push({last,at,start,end});last=at;
+ }
+ return {end,parts}
+}
+function minimum(id,s,t){
+ for(let i=0;i<=size(id);i++)if(run(id,s,i).end<=t)return i;
+ return null;
+}
+const oracle=s=>Math.min(...ids.map(id=>run(id,s).end));
+const worst=id=>Math.max(...Array.from({length:54},(_,s)=>run(id,s).end-oracle(s)));
+const maximum=ids.map(worst);
+function draw(raw,chosen,t){
+ const scale=Math.ceil(Math.max(raw.end,t,100)/100)*100;
+ const x=v=>125+554*v/scale;
+ let svg='<g font-family="system-ui,sans-serif" font-size="14" fill="#455e74">';
+ for(let v=0;v<=scale;v+=scale>400?100:50)svg+='<path stroke="#dfe6ed" d="M'+x(v)+' 28V191"/><text x="'+x(v)+'" y="209" text-anchor="middle">'+v+'</text>';
+ for(const [i,r] of [raw,chosen].entries()){
+   const y=39+i*84;
+   svg+='<text x="0" y="'+(y+17)+'">'+(i?"With prefix":"No cache")+'</text><text x="0" y="'+(y+44)+'">Decode</text>';
+   for(const [j,b] of r.parts.entries()){
+     for(const [start,end,a,color] of [[b.last,b.at,y,["#a8bbd1","#7d98b7","#526f90"][j]],[b.start,b.end,y+27,i?"#077760":"#275fc4"]]){
+       if(end>start)svg+='<rect x="'+x(start)+'" y="'+a+'" width="'+(x(end)-x(start))+'" height="22" rx="2" stroke="white" fill="'+color+'"><title>Block '+(j+1)+' · '+start+' to '+end+'</title></rect>';
+     }
+   }
+   svg+='<text x="'+(x(r.end)+6)+'" y="'+(y+44)+'" font-weight="700">'+r.end+'</text>';
+ }
+ svg+='<path stroke="#b53e26" stroke-width="2" stroke-dasharray="5 4" d="M'+x(t)+' 22V187"/><text x="'+x(t)+'" y="16" text-anchor="middle" font-weight="650" fill="#ac341d">Limit '+t+'</text></g>';
+ el("plot").innerHTML=svg
+}
+function update(){
+ let id=plan.value,s=+cut.value,t=+limit.value;
+ cache.max=size(id);let c=+cache.value;
+ const raw=run(id,s),selected=run(id,s,c),min=minimum(id,s,t),hit=selected.end<=t,best=oracle(s);
+ for(const [key,v] of Object.entries({cutOut:s+" B",limitOut:t,cacheOut:c+" B",base:raw.end,actual:selected.end,need:min===null?"Infeasible":min+" B"}))el(key).textContent=v;
+ el("status").textContent=hit?"Deadline met":"Deadline missed";
+ el("status").className=hit?"yes":"no";
+ el("fix").disabled=min===null||c===min;
+ el("fix").textContent=min===null?"No feasible prefix":c===min?"Minimum prefix applied":"Apply minimum prefix · "+min+" B";
+ el("summary").textContent=min===null?"Decoding alone takes "+run(id,s,size(id)).end+" units. Even a local copy finishes too late.":min===0?"This file already meets the deadline without a cache.":"At "+(min-1)+" cached bytes, plan "+id+" finishes at "+run(id,s,min-1).end+". Caching "+min+" bytes moves the finish to "+run(id,s,min).end+" and meets the deadline.";
+ draw(raw,selected,t);
+ el("best").textContent="Best uncached finish "+best+" · Minimax regret "+Math.min(...maximum);
+ el("plans").replaceChildren();
+ ids.forEach((p,i)=>{
+   const tr=el("plans").insertRow(); if(p===id)tr.className="sel";
+   const btn=document.createElement("button");btn.textContent=p;btn.onclick=()=>{plan.value=p;update()};tr.insertCell().append(btn);
+   const v=run(p,s).end,k=minimum(p,s,t);
+   for (let value of [size(p)+" B",v,k===null?"Infeasible":k+" B",v-best,maximum[i]])tr.insertCell().textContent=value;
+ });
+}
+function reset(){plan.value="110";cut.value=33;limit.value=400;cache.value=0;update()}
+for(const input of [plan,cache,cut,limit])input.addEventListener("input",update);
+el("fix").onclick=()=>{cache.value=minimum(plan.value,+cut.value,+limit.value);update()};
+el("reset").onclick=reset;reset();
+</script>
+</html>

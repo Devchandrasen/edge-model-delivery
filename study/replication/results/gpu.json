@@ -1,0 +1,7 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "driver": "616.87",
+  "torch": "2.11.0+cu128",
+  "power_start_w": 7.001466305331757,
+  "power_end_w": 5.894669775582856
+}

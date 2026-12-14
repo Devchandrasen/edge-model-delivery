@@ -1,0 +1,29 @@
+{
+  "hardware": {
+    "ro.product.model": "SM-S928B",
+    "ro.soc.model": "SM8650",
+    "ro.product.cpu.abi": "arm64-v8a",
+    "ro.build.version.release": "17",
+    "ro.build.version.sdk": "37"
+  },
+  "start": {
+    "usb": "true",
+    "battery_pct": 89,
+    "battery_temp_C": 30.2,
+    "thermal_status": 0
+  },
+  "end": {
+    "usb": "true",
+    "battery_pct": 89,
+    "battery_temp_C": 30.7,
+    "thermal_status": 0
+  },
+  "sha256": {
+    "bench": "aa6fea54947d82c78e927e543079e9b4450e50b9d235c1648d83085b5eaa7a05",
+    "libonnxruntime.so": "999ecfdb5b5a13e4097487773b6d71ce8a075408a237daab072e8f5e817bd78e",
+    "test.dat": "877af8acd67fab39e3cbb3a9c598f0eee893d7e6f7d8e635371841f08a3349c7",
+    "panel.bin": "4dc8f366c311a17d055eebf5b5e16b7bec0fe992a8786656c9091eb20c81106f"
+  },
+  "rows": 80,
+  "removed": true
+}

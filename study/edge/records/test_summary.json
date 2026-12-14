@@ -1,0 +1,36 @@
+[
+  {
+    "model": "C100_448_203",
+    "execution_device": "NPU.0",
+    "n": 10000,
+    "ref_correct": 7551,
+    "npu_correct": 7549,
+    "changed": 8,
+    "gained": 1,
+    "lost": 3,
+    "delta_pp": -0.02,
+    "low_pp": -0.06,
+    "high_pp": 0.02,
+    "median_ms": 0.8547,
+    "p95_ms": 1.028705,
+    "cpu_check_max_error": 1.239776611328125e-05,
+    "sha256": "2a2993a25a8d33bc1130751129ef5b6e83850c8789bc21e042da33cb9ae92081"
+  },
+  {
+    "model": "C10_192_133",
+    "execution_device": "NPU.0",
+    "n": 10000,
+    "ref_correct": 9448,
+    "npu_correct": 9447,
+    "changed": 5,
+    "gained": 1,
+    "lost": 2,
+    "delta_pp": -0.01,
+    "low_pp": -0.04,
+    "high_pp": 0.02,
+    "median_ms": 0.906,
+    "p95_ms": 5.724019999999997,
+    "cpu_check_max_error": 4.76837158203125e-06,
+    "sha256": "dcb6e552ee0cadd8ffbf52cbd35efbc5a929a486098440bec8df1feb85e35a0b"
+  }
+]
